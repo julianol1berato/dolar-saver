@@ -1,5 +1,5 @@
 #!/bin/sh
-# Instala o screensaver GCLOUD - Dolar para o usuario atual.
+# Instala o screensaver Dolar Saver para o usuario atual.
 # Pede sudo em um unico passo: o xfce4-screensaver so executa temas que estejam
 # no diretorio de temas do sistema (ex.: /usr/libexec/xfce4-screensaver). Um Exec= fora
 # deles e descartado em silencio e a tela fica preta.
@@ -27,28 +27,45 @@ UNITDIR="$HOME/.config/systemd/user"
 echo "1/4 Compilando"
 make
 
+# instalacao anterior, de quando o programa se chamava gcloud-dolar: leva a
+# cidade fixada para o caminho novo e apaga o resto
+if [ -e "$UNITDIR/gcloud-dolar.timer" ] || [ -e "$BINDIR/gcloud-dolar" ] || [ -d "$HOME/.config/gcloud-dolar" ]; then
+    echo "Migrando a instalacao antiga (gcloud-dolar)"
+    systemctl --user disable --now gcloud-dolar.timer 2>/dev/null || true
+    rm -f "$UNITDIR/gcloud-dolar.service" "$UNITDIR/gcloud-dolar.timer"
+    rm -f "$BINDIR/gcloud-dolar" "$BINDIR/gcloud-dolar-fetch" "$DESKTOPDIR/gcloud-dolar.desktop"
+    rm -rf "$HOME/.cache/gcloud-dolar"
+    if [ -f "$HOME/.config/gcloud-dolar/cidade" ] && [ ! -e "$HOME/.config/dolar-saver/cidade" ]; then
+        mkdir -p "$HOME/.config/dolar-saver"
+        mv "$HOME/.config/gcloud-dolar/cidade" "$HOME/.config/dolar-saver/cidade"
+    fi
+    rmdir "$HOME/.config/gcloud-dolar" 2>/dev/null || true
+fi
+
 echo "2/4 Instalando programas em $BINDIR"
 mkdir -p "$BINDIR" "$DESKTOPDIR" "$UNITDIR"
-install -m 755 gcloud-dolar "$BINDIR/gcloud-dolar"
-install -m 755 gcloud-dolar-fetch.py "$BINDIR/gcloud-dolar-fetch"
+install -m 755 dolar-saver "$BINDIR/dolar-saver"
+install -m 755 dolar-saver-fetch.py "$BINDIR/dolar-saver-fetch"
 
 echo "3/4 Registrando o tema no xfce4-screensaver (pede sudo para copiar em $SAVERDIR)"
 # sem terminal (ex.: rodando de dentro de outro programa) o sudo nao consegue
 # pedir a senha; nesse caso usa a janela grafica do pkexec
+# o mesmo passo apaga o tema antigo (gcloud-dolar), se houver
+COPIAR='install -m 755 "$1" "$2/dolar-saver" && rm -f "$2/gcloud-dolar"'
 if [ -t 0 ] || ! command -v pkexec >/dev/null 2>&1; then
-    sudo install -m 755 gcloud-dolar "$SAVERDIR/gcloud-dolar"
+    sudo sh -c "$COPIAR" sh "$PWD/dolar-saver" "$SAVERDIR"
 else
-    pkexec install -m 755 "$PWD/gcloud-dolar" "$SAVERDIR/gcloud-dolar"
+    pkexec sh -c "$COPIAR" sh "$PWD/dolar-saver" "$SAVERDIR"
 fi
-sed "s|@SAVERDIR@|$SAVERDIR|g" gcloud-dolar.desktop.in > "$DESKTOPDIR/gcloud-dolar.desktop"
+sed "s|@SAVERDIR@|$SAVERDIR|g" dolar-saver.desktop.in > "$DESKTOPDIR/dolar-saver.desktop"
 
 echo "4/4 Ativando a atualizacao a cada 30 minutos"
-install -m 644 systemd/gcloud-dolar.service "$UNITDIR/gcloud-dolar.service"
-install -m 644 systemd/gcloud-dolar.timer "$UNITDIR/gcloud-dolar.timer"
+install -m 644 systemd/dolar-saver.service "$UNITDIR/dolar-saver.service"
+install -m 644 systemd/dolar-saver.timer "$UNITDIR/dolar-saver.timer"
 systemctl --user daemon-reload
-systemctl --user enable --now gcloud-dolar.timer
-systemctl --user start gcloud-dolar.service || echo "aviso: a primeira coleta falhou; veja: journalctl --user -u gcloud-dolar.service"
+systemctl --user enable --now dolar-saver.timer
+systemctl --user start dolar-saver.service || echo "aviso: a primeira coleta falhou; veja: journalctl --user -u dolar-saver.service"
 
 echo
-echo "Pronto. Teste em janela:  $BINDIR/gcloud-dolar"
-echo "Depois escolha 'GCLOUD - Dolar' em: xfce4-screensaver-preferences"
+echo "Pronto. Teste em janela:  $BINDIR/dolar-saver"
+echo "Depois escolha 'Dolar Saver' em: xfce4-screensaver-preferences"

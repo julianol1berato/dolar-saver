@@ -1,5 +1,5 @@
 # binário compilado
-/gcloud-dolar
-/gcloud-dolar-asan
+/dolar-saver
+/dolar-saver-asan
 *.o
 __pycache__/

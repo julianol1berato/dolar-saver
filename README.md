@@ -1,4 +1,4 @@
-# GCLOUD - Dólar
+# Dólar Saver
 
 Um tema para o [xfce4-screensaver](https://docs.xfce.org/apps/xfce4-screensaver/start) que mostra o
 dólar, o Ibovespa e a previsão do tempo da sua cidade, sobre uma rede de partículas.
@@ -21,7 +21,7 @@ Precisa de XFCE com `xfce4-screensaver` em sessão X11.
 
     ./install.sh
 
-Depois escolha "GCLOUD - Dólar" em `xfce4-screensaver-preferences`. Para remover: `./uninstall.sh`.
+Depois escolha "Dólar Saver" em `xfce4-screensaver-preferences`. Para remover: `./uninstall.sh`.
 
 O instalador pede a senha uma vez, para copiar um único arquivo: o xfce4-screensaver só
 executa temas que estejam no diretório de sistema dele. Fora de lá o tema aparece na lista,
@@ -29,9 +29,9 @@ mas a tela fica preta. Todo o resto vai para a sua pasta de usuário.
 
 ## Como funciona
 
-São dois programas. O **coletor** (`gcloud-dolar-fetch`, Python) busca os dados a cada 30
-minutos, por um timer do systemd, e grava em `~/.cache/gcloud-dolar/dolar.ini`. O **tema**
-(`gcloud-dolar`, C) só lê esse arquivo e desenha. Ele nunca acessa a rede.
+São dois programas. O **coletor** (`dolar-saver-fetch`, Python) busca os dados a cada 30
+minutos, por um timer do systemd, e grava em `~/.cache/dolar-saver/dolar.ini`. O **tema**
+(`dolar-saver`, C) só lê esse arquivo e desenha. Ele nunca acessa a rede.
 
 Se uma fonte falhar, vale o último valor salvo. Passadas 3 horas sem atualização, o valor
 ganha o aviso "desatualizado" e a previsão do tempo some.
@@ -40,8 +40,8 @@ ganha o aviso "desatualizado" e a previsão do tempo some.
 
 A cidade vem do IP da sua conexão, o que pode errar com VPN. Para fixar:
 
-    mkdir -p ~/.config/gcloud-dolar
-    echo "Joinville, SC" > ~/.config/gcloud-dolar/cidade
+    mkdir -p ~/.config/dolar-saver
+    echo "Joinville, SC" > ~/.config/dolar-saver/cidade
 
 ## Como ler o gráfico
 
@@ -112,25 +112,25 @@ troca para bateria num notebook de verdade fora da tomada (só simulada).
 
 ## Testar
 
-    ~/.local/bin/gcloud-dolar                     # abre numa janela
-    ~/.local/bin/gcloud-dolar --snapshot t.png    # grava um quadro
-    ~/.local/bin/gcloud-dolar-fetch               # coleta agora
-    journalctl --user -u gcloud-dolar.service     # histórico das coletas
+    ~/.local/bin/dolar-saver                     # abre numa janela
+    ~/.local/bin/dolar-saver --snapshot t.png    # grava um quadro
+    ~/.local/bin/dolar-saver-fetch               # coleta agora
+    journalctl --user -u dolar-saver.service     # histórico das coletas
     make check                                    # bateria de testes de memória
 
 | Variável | Efeito |
 | --- | --- |
-| `GCLOUD_DOLAR_CACHE` | outro arquivo de dados |
-| `GCLOUD_DOLAR_FPS` | quadros por segundo fixos |
-| `GCLOUD_DOLAR_RENDER` | `gl` ou `gtk`, para forçar um dos desenhos |
-| `GCLOUD_DOLAR_POWER_DIR` | diretório no lugar de `/sys/class/power_supply`, para simular bateria |
+| `DOLAR_SAVER_CACHE` | outro arquivo de dados |
+| `DOLAR_SAVER_FPS` | quadros por segundo fixos |
+| `DOLAR_SAVER_RENDER` | `gl` ou `gtk`, para forçar um dos desenhos |
+| `DOLAR_SAVER_POWER_DIR` | diretório no lugar de `/sys/class/power_supply`, para simular bateria |
 
 ## Personalizar
 
-No topo de `gcloud-dolar.c` ficam as cores (`BG_*`, `AC_*`, `UP_*`, `DN_*`), o prazo de
+No topo de `dolar-saver.c` ficam as cores (`BG_*`, `AC_*`, `UP_*`, `DN_*`), o prazo de
 desatualização (`STALE_SECONDS`) e os quadros por segundo (`FPS_AC`, `FPS_BATTERY`). Depois
 de mudar, rode `./install.sh` de novo. O intervalo de coleta está em
-`systemd/gcloud-dolar.timer`.
+`systemd/dolar-saver.timer`.
 
 ## Limitações
 

@@ -1,26 +1,26 @@
 #!/bin/sh
-# Remove o screensaver GCLOUD - Dolar do usuario atual.
+# Remove o screensaver Dolar Saver do usuario atual.
 # Pede sudo (ou a janela do pkexec) para apagar o tema do diretorio de sistema.
 set -u
 
-systemctl --user disable --now gcloud-dolar.timer 2>/dev/null || true
-rm -f "$HOME/.config/systemd/user/gcloud-dolar.service" \
-      "$HOME/.config/systemd/user/gcloud-dolar.timer"
+systemctl --user disable --now dolar-saver.timer 2>/dev/null || true
+rm -f "$HOME/.config/systemd/user/dolar-saver.service" \
+      "$HOME/.config/systemd/user/dolar-saver.timer"
 systemctl --user daemon-reload 2>/dev/null || true
 
-rm -f "$HOME/.local/bin/gcloud-dolar" "$HOME/.local/bin/gcloud-dolar-fetch"
-rm -f "$HOME/.local/share/applications/screensavers/gcloud-dolar.desktop"
-rm -rf "$HOME/.cache/gcloud-dolar"
+rm -f "$HOME/.local/bin/dolar-saver" "$HOME/.local/bin/dolar-saver-fetch"
+rm -f "$HOME/.local/share/applications/screensavers/dolar-saver.desktop"
+rm -rf "$HOME/.cache/dolar-saver"
 
 for dir in /usr/libexec/xfce4-screensaver /usr/lib/xfce4-screensaver \
            /usr/lib/x86_64-linux-gnu/xfce4-screensaver /usr/lib64/xfce4-screensaver; do
-    if [ -e "$dir/gcloud-dolar" ]; then
+    if [ -e "$dir/dolar-saver" ]; then
         if [ -t 0 ] || ! command -v pkexec >/dev/null 2>&1; then
-            sudo rm -f "$dir/gcloud-dolar"
+            sudo rm -f "$dir/dolar-saver"
         else
-            pkexec rm -f "$dir/gcloud-dolar"
+            pkexec rm -f "$dir/dolar-saver"
         fi
     fi
 done
 
-echo "Removido. Se voce fixou uma cidade, ela continua em ~/.config/gcloud-dolar/cidade."
+echo "Removido. Se voce fixou uma cidade, ela continua em ~/.config/dolar-saver/cidade."

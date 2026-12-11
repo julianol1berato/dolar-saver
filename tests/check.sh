@@ -6,7 +6,7 @@
 set -eu
 
 cd "$(dirname "$0")/.."
-BIN="$PWD/gcloud-dolar-asan"
+BIN="$PWD/dolar-saver-asan"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -51,7 +51,7 @@ for f in "$TMP"/*.ini "$TMP/nao-existe.ini"; do
     for tam in "1920 1080" "1080 1920" "320 180" "5120 1440"; do
         total=$((total + 1))
         # shellcheck disable=SC2086
-        if ! saida=$(GCLOUD_DOLAR_CACHE="$f" "$BIN" --snapshot "$TMP/out.png" $tam 2>&1) || [ -n "$saida" ]; then
+        if ! saida=$(DOLAR_SAVER_CACHE="$f" "$BIN" --snapshot "$TMP/out.png" $tam 2>&1) || [ -n "$saida" ]; then
             falhas=$((falhas + 1))
             echo "FALHA: $(basename "$f") em $tam"
             echo "$saida" | head -20

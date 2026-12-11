@@ -1,0 +1,7 @@
+[Unit]
+Description=Coleta a cotacao do dolar para o screensaver Dolar Saver
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/dolar-saver-fetch
