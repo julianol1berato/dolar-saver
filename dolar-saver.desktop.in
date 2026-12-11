@@ -1,8 +1,8 @@
 [Desktop Entry]
-Name=GCLOUD - Dólar
+Name=Dólar Saver
 Comment=Dólar, Ibovespa e previsão do tempo sobre uma rede de partículas
-Exec=@SAVERDIR@/gcloud-dolar
-TryExec=@SAVERDIR@/gcloud-dolar
+Exec=@SAVERDIR@/dolar-saver
+TryExec=@SAVERDIR@/dolar-saver
 StartupNotify=false
 Terminal=false
 Type=Application

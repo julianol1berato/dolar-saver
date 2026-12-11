@@ -2,26 +2,26 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Juliano Liberato
  *
- * gcloud-dolar: tema de screensaver para o xfce4-screensaver.
+ * dolar-saver: tema de screensaver para o xfce4-screensaver.
  *
  * Mostra a cotacao do dolar, o Ibovespa e a previsao do tempo sobre uma rede
  * de particulas. Nao acessa a rede:
- * le ~/.cache/gcloud-dolar/dolar.ini, gravado pelo gcloud-dolar-fetch.
+ * le ~/.cache/dolar-saver/dolar.ini, gravado pelo dolar-saver-fetch.
  *
  * Uso:
- *   gcloud-dolar                       janela de teste (ou embutido, quando o
+ *   dolar-saver                       janela de teste (ou embutido, quando o
  *                                      xfce4-screensaver define XSCREENSAVER_WINDOW)
- *   gcloud-dolar --snapshot a.png [L A]  grava um quadro em PNG e sai
+ *   dolar-saver --snapshot a.png [L A]  grava um quadro em PNG e sai
  *
  * Ha dois desenhistas. O padrao usa OpenGL: a placa de video pinta o quadro e
  * o custo de CPU cai para menos da metade. Se nao houver OpenGL, entra o de
  * reserva, com GTK e cairo. O painel (textos e graficos) e sempre do cairo.
  *
  * Variaveis de ambiente, para teste e medicao:
- *   GCLOUD_DOLAR_CACHE   outro arquivo de dados
- *   GCLOUD_DOLAR_FPS     quadros por segundo fixos (ignora tomada/bateria)
- *   GCLOUD_DOLAR_RENDER  "gl" ou "gtk": obriga um dos desenhistas
- *   GCLOUD_DOLAR_POWER_DIR  outro diretorio no lugar de /sys/class/power_supply
+ *   DOLAR_SAVER_CACHE   outro arquivo de dados
+ *   DOLAR_SAVER_FPS     quadros por segundo fixos (ignora tomada/bateria)
+ *   DOLAR_SAVER_RENDER  "gl" ou "gtk": obriga um dos desenhistas
+ *   DOLAR_SAVER_POWER_DIR  outro diretorio no lugar de /sys/class/power_supply
  */
 
 #include <gtk/gtk.h>
@@ -159,10 +159,10 @@ frand (double a, double b)
 static char *
 cache_path (void)
 {
-    const char *env = g_getenv ("GCLOUD_DOLAR_CACHE");
+    const char *env = g_getenv ("DOLAR_SAVER_CACHE");
     if (env != NULL && *env != '\0')
         return g_strdup (env);
-    return g_build_filename (g_get_home_dir (), ".cache", "gcloud-dolar", "dolar.ini", NULL);
+    return g_build_filename (g_get_home_dir (), ".cache", "dolar-saver", "dolar.ini", NULL);
 }
 
 /* Numero utilizavel: nan, inf e valores absurdos quebrariam as contas do desenho. */
@@ -864,7 +864,7 @@ draw_panel (cairo_t *cr, double lw)
 static gboolean
 on_battery (void)
 {
-    const char *base = g_getenv ("GCLOUD_DOLAR_POWER_DIR");
+    const char *base = g_getenv ("DOLAR_SAVER_POWER_DIR");
     GDir       *dir;
     const char *name;
     gboolean    discharging = FALSE;
@@ -908,7 +908,7 @@ target_fps (void)
     gint64        now = g_get_monotonic_time ();
 
     if (fixed < 0) {
-        const char *e = g_getenv ("GCLOUD_DOLAR_FPS");
+        const char *e = g_getenv ("DOLAR_SAVER_FPS");
         fixed = e != NULL && *e != '\0' ? CLAMP (atoi (e), 1, 60) : 0;
     }
     if (fixed > 0)
@@ -1141,7 +1141,7 @@ run_gtk (int *argc, char ***argv)
     const char *wid;
 
     gtk_init (argc, argv);
-    g_set_prgname ("gcloud-dolar");
+    g_set_prgname ("dolar-saver");
 
     wid = g_getenv ("XSCREENSAVER_WINDOW");
     if (wid != NULL && *wid != '\0') {
@@ -1152,7 +1152,7 @@ run_gtk (int *argc, char ***argv)
         window = gtk_plug_new ((Window) strtoul (wid, NULL, 0));
     } else {
         window = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-        gtk_window_set_title (GTK_WINDOW (window), "GCLOUD - dólar (teste)");
+        gtk_window_set_title (GTK_WINDOW (window), "Dólar Saver (teste)");
         gtk_window_set_default_size (GTK_WINDOW (window), 1020, 540);
     }
     g_signal_connect (window, "destroy", G_CALLBACK (gtk_main_quit), NULL);
@@ -1394,7 +1394,7 @@ run_gl (void)
         XChangeProperty (dpy, win, xembed, xembed, 32, PropModeReplace,
                          (unsigned char *) xembed_data, 2);
     } else {
-        XStoreName (dpy, win, "GCLOUD - dolar (teste)");
+        XStoreName (dpy, win, "Dolar Saver (teste)");
         XSetWMProtocols (dpy, win, &wm_delete, 1);
     }
     XMapWindow (dpy, win);
@@ -1529,7 +1529,7 @@ snapshot (const char *file, int w, int h)
 int
 main (int argc, char **argv)
 {
-    const char *render = g_getenv ("GCLOUD_DOLAR_RENDER");
+    const char *render = g_getenv ("DOLAR_SAVER_RENDER");
 
     if (argc >= 3 && g_str_equal (argv[1], "--snapshot")) {
         int w = argc >= 5 ? atoi (argv[3]) : 1360;
@@ -1543,7 +1543,7 @@ main (int argc, char **argv)
         if (rc >= 0)
             return rc;
         if (g_strcmp0 (render, "gl") == 0) {
-            g_printerr ("gcloud-dolar: OpenGL indisponivel\n");
+            g_printerr ("dolar-saver: OpenGL indisponivel\n");
             return EXIT_FAILURE;
         }
     }

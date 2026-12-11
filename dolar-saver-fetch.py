@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Juliano Liberato
-"""Coletor de dados para o screensaver GCLOUD.
+"""Coletor de dados para o screensaver Dolar Saver.
 
-Grava ~/.cache/gcloud-dolar/dolar.ini com tres secoes independentes:
+Grava ~/.cache/dolar-saver/dolar.ini com tres secoes independentes:
 
   [dolar]  AwesomeAPI (dolar comercial); se falhar, Banco Central (PTAX)
   [ibov]   Yahoo Finance (^BVSP); se falhar, HG Brasil
   [tempo]  Open-Meteo, na cidade detectada pelo IP (ipapi.co; se falhar, ipwho.is)
 
 Para fixar a cidade em vez de detectar pelo IP, escreva o nome dela em
-~/.config/gcloud-dolar/cidade (ex.: "Joinville, SC").
+~/.config/dolar-saver/cidade (ex.: "Joinville, SC").
 
 Se uma secao falhar, a versao antiga dela fica intacta no arquivo e o
 screensaver continua mostrando o ultimo valor disponivel.
@@ -29,9 +29,9 @@ import urllib.parse
 import urllib.request
 
 HOME = os.path.expanduser("~")
-CACHE_DIR = os.path.join(HOME, ".cache", "gcloud-dolar")
+CACHE_DIR = os.path.join(HOME, ".cache", "dolar-saver")
 CACHE_FILE = os.path.join(CACHE_DIR, "dolar.ini")
-CIDADE_FILE = os.path.join(HOME, ".config", "gcloud-dolar", "cidade")
+CIDADE_FILE = os.path.join(HOME, ".config", "dolar-saver", "cidade")
 
 AWESOME_LAST = "https://economia.awesomeapi.com.br/json/last/USD-BRL"
 AWESOME_DAILY = "https://economia.awesomeapi.com.br/json/daily/USD-BRL/30"
@@ -60,7 +60,7 @@ WMO = {
 
 
 def http_get_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "gcloud-dolar-saver/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "dolar-saver/1.0"})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
