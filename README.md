@@ -21,7 +21,9 @@ Precisa de XFCE com `xfce4-screensaver` em sessão X11.
 
     ./install.sh
 
-Depois escolha "Dólar Saver" em `xfce4-screensaver-preferences`. Para remover: `./uninstall.sh`.
+O instalador já aplica o tema, no lugar do que estiver em uso. Para trocar, use
+`xfce4-screensaver-preferences`. Para remover: `./uninstall.sh`, que volta o protetor ao
+padrão (tela preta) se o tema estiver em uso.
 
 O instalador pede a senha uma vez, para copiar um único arquivo: o xfce4-screensaver só
 executa temas que estejam no diretório de sistema dele. Fora de lá o tema aparece na lista,

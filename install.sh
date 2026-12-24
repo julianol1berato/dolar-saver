@@ -24,7 +24,7 @@ fi
 DESKTOPDIR="$HOME/.local/share/applications/screensavers"
 UNITDIR="$HOME/.config/systemd/user"
 
-echo "1/4 Compilando"
+echo "1/5 Compilando"
 make
 
 # instalacao anterior, de quando o programa se chamava gcloud-dolar: leva a
@@ -42,12 +42,12 @@ if [ -e "$UNITDIR/gcloud-dolar.timer" ] || [ -e "$BINDIR/gcloud-dolar" ] || [ -d
     rmdir "$HOME/.config/gcloud-dolar" 2>/dev/null || true
 fi
 
-echo "2/4 Instalando programas em $BINDIR"
+echo "2/5 Instalando programas em $BINDIR"
 mkdir -p "$BINDIR" "$DESKTOPDIR" "$UNITDIR"
 install -m 755 dolar-saver "$BINDIR/dolar-saver"
 install -m 755 dolar-saver-fetch.py "$BINDIR/dolar-saver-fetch"
 
-echo "3/4 Registrando o tema no xfce4-screensaver (pede sudo para copiar em $SAVERDIR)"
+echo "3/5 Registrando o tema no xfce4-screensaver (pede sudo para copiar em $SAVERDIR)"
 # sem terminal (ex.: rodando de dentro de outro programa) o sudo nao consegue
 # pedir a senha; nesse caso usa a janela grafica do pkexec
 # o mesmo passo apaga o tema antigo (gcloud-dolar), se houver
@@ -59,13 +59,25 @@ else
 fi
 sed "s|@SAVERDIR@|$SAVERDIR|g" dolar-saver.desktop.in > "$DESKTOPDIR/dolar-saver.desktop"
 
-echo "4/4 Ativando a atualizacao a cada 30 minutos"
+echo "4/5 Ativando a atualizacao a cada 30 minutos"
 install -m 644 systemd/dolar-saver.service "$UNITDIR/dolar-saver.service"
 install -m 644 systemd/dolar-saver.timer "$UNITDIR/dolar-saver.timer"
 systemctl --user daemon-reload
 systemctl --user enable --now dolar-saver.timer
 systemctl --user start dolar-saver.service || echo "aviso: a primeira coleta falhou; veja: journalctl --user -u dolar-saver.service"
 
+echo "5/5 Aplicando o tema"
+# modo 2 = um unico tema; o id e o nome do .desktop com o prefixo "screensavers-"
+CANAL=xfce4-screensaver
+if xfconf-query -c "$CANAL" -p /saver/themes/list -n -a -t string -s screensavers-dolar-saver &&
+   xfconf-query -c "$CANAL" -p /saver/mode -n -t int -s 2; then
+    echo "Dolar Saver agora e o protetor de tela."
+    if [ "$(xfconf-query -c "$CANAL" -p /saver/enabled 2>/dev/null)" = "false" ]; then
+        echo "aviso: o protetor de tela esta desligado; ligue em: xfce4-screensaver-preferences"
+    fi
+else
+    echo "aviso: nao consegui aplicar; escolha 'Dolar Saver' em: xfce4-screensaver-preferences" >&2
+fi
+
 echo
 echo "Pronto. Teste em janela:  $BINDIR/dolar-saver"
-echo "Depois escolha 'Dolar Saver' em: xfce4-screensaver-preferences"
