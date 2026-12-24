@@ -8,6 +8,12 @@ rm -f "$HOME/.config/systemd/user/dolar-saver.service" \
       "$HOME/.config/systemd/user/dolar-saver.timer"
 systemctl --user daemon-reload 2>/dev/null || true
 
+# se o tema estiver em uso, volta o xfce4-screensaver ao padrao (tela preta)
+if xfconf-query -c xfce4-screensaver -p /saver/themes/list 2>/dev/null | grep -qx screensavers-dolar-saver; then
+    xfconf-query -c xfce4-screensaver -p /saver/themes/list -r
+    xfconf-query -c xfce4-screensaver -p /saver/mode -r
+fi
+
 rm -f "$HOME/.local/bin/dolar-saver" "$HOME/.local/bin/dolar-saver-fetch"
 rm -f "$HOME/.local/share/applications/screensavers/dolar-saver.desktop"
 rm -rf "$HOME/.cache/dolar-saver"
