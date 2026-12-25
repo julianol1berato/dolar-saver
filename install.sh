@@ -22,6 +22,7 @@ if [ -z "$SAVERDIR" ]; then
     exit 1
 fi
 DESKTOPDIR="$HOME/.local/share/applications/screensavers"
+XMLDIR="$HOME/.local/share/xscreensaver/config"
 UNITDIR="$HOME/.config/systemd/user"
 
 echo "1/5 Compilando"
@@ -43,7 +44,7 @@ if [ -e "$UNITDIR/gcloud-dolar.timer" ] || [ -e "$BINDIR/gcloud-dolar" ] || [ -d
 fi
 
 echo "2/5 Instalando programas em $BINDIR"
-mkdir -p "$BINDIR" "$DESKTOPDIR" "$UNITDIR"
+mkdir -p "$BINDIR" "$DESKTOPDIR" "$XMLDIR" "$UNITDIR"
 install -m 755 dolar-saver "$BINDIR/dolar-saver"
 install -m 755 dolar-saver-fetch.py "$BINDIR/dolar-saver-fetch"
 
@@ -58,6 +59,8 @@ else
     pkexec sh -c "$COPIAR" sh "$PWD/dolar-saver" "$SAVERDIR"
 fi
 sed "s|@SAVERDIR@|$SAVERDIR|g" dolar-saver.desktop.in > "$DESKTOPDIR/dolar-saver.desktop"
+# sem este .xml o botao "Configurar..." das preferencias quebra (bug do xfce4-screensaver 4.20.1)
+install -m 644 dolar-saver.xml "$XMLDIR/dolar-saver.xml"
 
 echo "4/5 Ativando a atualizacao a cada 30 minutos"
 install -m 644 systemd/dolar-saver.service "$UNITDIR/dolar-saver.service"
