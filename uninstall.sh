@@ -16,6 +16,8 @@ fi
 
 rm -f "$HOME/.local/bin/dolar-saver" "$HOME/.local/bin/dolar-saver-fetch"
 rm -f "$HOME/.local/share/applications/screensavers/dolar-saver.desktop"
+rm -f "$HOME/.local/share/xscreensaver/config/dolar-saver.xml"
+rmdir "$HOME/.local/share/xscreensaver/config" "$HOME/.local/share/xscreensaver" 2>/dev/null || true
 rm -rf "$HOME/.cache/dolar-saver"
 
 for dir in /usr/libexec/xfce4-screensaver /usr/lib/xfce4-screensaver \

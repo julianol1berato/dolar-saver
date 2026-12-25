@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Contorna um bug do xfce4-screensaver 4.20.1: sem este arquivo, o botao
+     "Configurar..." quebra (UnboundLocalError) ao ler o .desktop do tema. -->
+<screensaver name="dolar-saver" _label="Dólar Saver">
+  <command arg="-root"/>
+  <_description>Dólar, Ibovespa e previsão do tempo sobre uma rede de partículas</_description>
+</screensaver>
